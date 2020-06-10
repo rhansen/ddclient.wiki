@@ -6,7 +6,7 @@ Add full IPv6 support to ddclient, including support for dual-stack systems.
 
 ## Background
 
-ddclient's IPv6 support is limited:
+ddclient's current IPv6 support is limited:
 
   * Users can update either an IPv6 record or an IPv4 record for a host, not both.
   * If SSL is used for an HTTP request, IPv6 will be used if the remote host has a AAAA record, even if the user would rather use IPv4. This breaks `use=web` for IPv4 if the `web` URL's host has a AAAA record.
@@ -26,13 +26,13 @@ Some attempts have been made to add more robust IPv6 support:
   * The user must be able to disable IPv4 address updates without affecting IPv6 updates.
   * The user must be able to disable IPv6 address updates without affecting IPv4 updates.
   * If HTTP polling is used for both IPv4 and IPv6 address discovery, the URL used to determine the IPv4 address (the `web` option) must be independently configurable from the URL used to determine the IPv6 address.
-  * The use of IPv4 or IPv6 to update a record must be independent of the type of record (IPv4 or IPv6) being updated.
-  * The user must be able to limit the update protocol to IPv4 or IPv6.
+  * The use of IPv4 or IPv6 to update a record must be independent of the type of record being updated (IPv4 or IPv6).
   * The callback for the update protocol must be given both addresses, even if only one of the two addresses has changed.
   * The callback for the update protocol must be told which addresses have changed.
 
 ### Nice-to-Haves
 
+  * The user should be able to force the update protocol to use IPv4 or IPv6.
   * Unless configured otherwise, ddclient should first attempt to update via IPv6 and fall back to IPv4 if the IPv6 connection fails. This behavior can be added later; for now it is acceptable to keep the current behavior (use IPv6 without IPv4 fallback if there is a AAAA record, use IPv4 if there is no AAAA record).
   * Full backwards compatibility with existing config files and flags. The trade-off between migration burden and long-term usability should be carefully considered.
   
@@ -51,16 +51,11 @@ Some attempts have been made to add more robust IPv6 support:
       * If `usev6` is set but not `usev4`, then `use=foo` is equivalent to `usev4=foov4`.
       * If both `usev4` and `usev6` are set, then `use=foo` is ignored.
   * If neither `usev4` nor `use` is set, then the default value for `usev4` depends on other settings:
-      * If `ipv4` is set then `usev4` defaults to `ipv4`.
-      * Otherwise, if `ip` is set to an IPv4 address then `usev4` defaults to `ipv4`.
-      * Otherwise, if `ifv4` is set then `usev4` defaults to `ifv4`.
-      * Otherwise, if `if` is set then `usev4` defaults to `ifv4`.
-      * Otherwise, if `cmdv4` is set then `usev4` defaults to `cmdv4`.
-      * Otherwise, if `cmd` is set then `usev4` defaults to `cmdv4`.
-      * Otherwise, if `webv4` is set then `usev4` defaults to `webv4`.
-      * Otherwise, if `web` is set then `usev4` defaults to `webv4`.
-      * Otherwise, if any of `fwv4`, `ciscov4`, or `cisco-asav4` is set then it is a fatal configuration error.
-      * Otherwise, if any of `fw`, `cisco`, or `cisco-asa` is set then a warning is logged.
+      * If either `ipv4` or `ip` is set then `usev4` defaults to `ipv4`.
+      * Otherwise, if either `ifv4` or `if` is set then `usev4` defaults to `ifv4`.
+      * Otherwise, if either `cmdv4` or `cmd` is set then `usev4` defaults to `cmdv4`.
+      * Otherwise, if either `webv4` or `web` is set then `usev4` defaults to `webv4`.
+      * Otherwise, if either `fwv4` or `fw` is set then `usev4` defaults to `fwv4`.
       * Otherwise, the IPv4 address is not monitored or updated.
 
     The same pattern applies to IPv6.
@@ -75,7 +70,7 @@ Why this was rejected:
   * There is a usability advantage to the symmetry with the `v6` settings.
   * It is easier to remain compatible with existing configurations.
 
-### Single `if` setting used for both `usev4=if` and `usev6=if`
+### Single `if` setting for both `usev4=if` and `usev6=if`
 
 The proposed design calls for separate `ifv4` and `ifv6` settings. If the user sets `usev4=if,usev6=if`, then the user most likely wants to use the same interface for both IPv4 and IPv6. Rather than create separate `ifv4` and `ifv6` settings, have a single `if` setting used for both `usev4` and `usev6`.
 
